@@ -1,0 +1,157 @@
+## Описание
+
+ruantiblock - решение позволяющее использовать выборочную проксификацию (посредством tor либо VPN-соединения) для доступа к заблокированным ресурсам из блэклиста с сайтов [http://antizapret.info](http://antizapret.info) или [http://rublacklist.net](http://rublacklist.net). При этом доступ к остальным ресурсам осуществляется напрямую. Написано на shell, "по мотивам" статьи [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Включает в себя, помимо текстового парсера, функции управления правилами iptables и списками ipset. Можно включать и отключать в любой момент, не нуждается в перезагрузке роутера при обновлении блэклиста (принудительно перезапускает dnsmasq). Может работать как с tor, так и с VPN конфигурацией. Парсер написан на awk и не требует установки дополнительных пакетов. Из зависимостей только tor (если используется tor-конфигурация) и, опционально, idn для преобразования кириллических доменов в punycode.
+
+Решение создавалось для домашнего роутера с прошивкой от Padavan'а ([https://bitbucket.org/padavan/](https://bitbucket.org/padavan/)), хотя ни что не мешает использовать и в других Linux, при изменении некоторых настроек конфигурации...
+
+
+## Требования
+
++   Прошивка с ipset (любые сборки Padavan, кроме nano)
++   Развёрнутый репозиторий Entware
+
+
+## Зависимости
+
++   Установленный и настроенный tor (для конфигурации с его использованием)
++   Конвертор idn (для преобразования кириллических доменов в punycode)
+
+
+## Установка
+
+Установка пакетов из репозитория Entware:
+
+    opkg install idn tor tor-geoip
+
+Скрипт ruantiblock.sh необходимо скачать в `/opt/usr/bin` и разрешить выполнение:
+
+    mkdir -p /opt/usr/bin
+    wget --no-check-certificate -O /opt/usr/bin/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
+    chmod +x /opt/usr/bin/ruantiblock.sh
+
+Также стартовый скрипт S40ruantiblock необходимо скачать в `/opt/etc/init.d` и разрешить выполнение:
+
+    wget --no-check-certificate -O /opt/etc/init.d/S40ruantiblock https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/init.d/S40ruantiblock
+    chmod +x /opt/etc/init.d/S40ruantiblock
+
+Далее, заменить файл конфигурации torrc `/opt/etc/tor/torrc`:
+
+    mv -f /opt/etc/tor/torrc /opt/etc/tor/torrc.default
+    wget --no-check-certificate -O /opt/etc/tor/torrc https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/tor/torrc
+
+В файле `/opt/etc/tor/torrc` в параметре `TransListenAddress 192.168.0.1` ip-адрес LAN интерфейса роутера должен быть актуальным.
+
+
+## Настройка скрипта ruantiblock.sh
+
+По умолчанию скрипт работает в tor-конфигурации (`PROXY_MODE=1`) и, обычно, не требует настройки. Единственная переменная, на которую стоит обратить внимание - это `BLOCK_MODE`. Она определяет способ обхода блокировок: ip - все заблокированные ip адреса сразу загружаются в список ipset (жесткий вариант блокировки - провайдер просто дропает пакеты на все ip адреса из реестра, и заблокированными оказываются все сайты висящие на одном ip); FQDN - список ipset формирует dnsmasq, записи добавляются и удаляются динамически на основе DNS-запросов и таймаута (работает с провайдерами выполняющими блокировку по FQDN или URL). По умолчанию используется второй вариант - `BLOCK_MODE=2`. Если же ваш провайдер выполняет блокировку по ip, то необходимо изменить на `BLOCK_MODE=1`. Также отключение разрешения DNS-имен через альтернативный DNS-сервер значительно уменьшает размер итогового конфига dnsmasq (если Ваш провайдер не использует DNS-спуфинг): `ALT_NSLOOKUP=0`.
+
+В конфигурации с использованием VPN нужно включить поддержку VPN: переменная `PROXY_MODE=2`. А также, разумеется, необходимо настройть VPN-соединение в веб-интерфейсе прошивки.
+
+
+## Настройка прошивки
+
+В веб-интерфейсе роутера на странице `Персонализация -> Скрипты` в поле `Выполнить после полного запуска маршрутизатора:` (или в `/etc/storage/started_script.sh`) раскомментируйте следующие строки:
+
+    modprobe ip_set
+    modprobe ip_set_hash_ip
+    modprobe ip_set_hash_net
+    modprobe ip_set_list_set
+    modprobe xt_set
+
+На странице `Персонализация -> Скрипты` в поле `Выполнить после перезапуска правил брандмауэра:` (или в `/etc/storage/post_iptables_script.sh`) добавьте следующие строки:
+
+    RUAB="/opt/usr/bin/ruantiblock.sh"
+    [ -f "$RUAB" ] && $RUAB renew-ipt
+
+На странице `LAN -> DHCP Server` в поле `Пользовательский файл конфигурации "dnsmasq.conf"` (или в `/etc/storage/dnsmasq/dnsmasq.conf`) добавьте следующую строку:
+
+    conf-file=/opt/var/ruantiblock/ruantiblock.dnsmasq
+
+Также можно добавить задание для обновления в Cron (прим.: обновление списка каждый 5-й день в 05:00). На странице `Администрирование -> Сервисы` включите Cron (`Сервис Cron (планировщик)?`) и в поле `Задания планировщика (Crontab):` (или в `/etc/storage/cron/crontabs/admin`) добавьте следующую строку:
+
+    0 5 */5 * * /opt/usr/bin/ruantiblock.sh update
+
+По завершении настройки перезагрузите роутер. После первого старта ruantiblock.sh автоматически начнется обновление блэклиста. Поскольку сразу после запуска роутера конфигурационный файл `/opt/var/ruantiblock/ruantiblock.dnsmasq` отсутствует, то dnsmasq не сможет запуститься до конца обновления ruantiblock.sh и будет сильно ругаться в лог. Когда процесс обновления завершится, файл `/opt/var/ruantiblock/ruantiblock.dnsmasq` будет создан и dnsmasq начнет нормально функционировать...
+
+Или можно без перезагрузки роутера. Просто выполните в консоли:
+
+    modprobe ip_set
+    modprobe ip_set_hash_ip
+    modprobe ip_set_hash_net
+    modprobe ip_set_list_set
+    modprobe xt_set
+    /opt/etc/init.d/S35tor start
+    /opt/etc/init.d/S40ruantiblock start
+
+Обновление блэклиста с antizapret.info (только FQDN) занимает порядка 4-х минут на "чистом" RT-N56U B1 при стандартной конфигурации скрипта. Если использовать полный блэклист с rublacklist.net, то обновление длится около 10-ти минут. Скрипт ест около 50% CPU во время работы и где-то 15Мб. RAM под конец обработки списка...
+
+
+## Настройки прошивки для VPN-конфигурации
+
+(взято с [https://github.com/DontBeAPadavan/rublock-via-vpn/wiki](https://github.com/DontBeAPadavan/rublock-via-vpn/wiki))
+
+В веб-интерфейсе роутера на странице `VPN клиент` в поле `Расширенная конфигурация OpenVPN` допишите следующую команду:
+
+    route-noexec
+
+Параметр `Направлять весь трафик через VPN интерфейс?` должен быть выставлен в `нет`.
+Далее, содержимое поля `Выполнить скрипт после подключения/отключения к VPN-серверу:` приведите к следующему виду:
+
+    #!/bin/sh
+
+    func_ipup()
+    {
+        echo 0 > /proc/sys/net/ipv4/conf/$IFNAME/rp_filter
+        ip route flush table 1
+        ip rule del table 1
+        ip rule add fwmark 1 table 1 priority 1000
+        ip route add default via $route_vpn_gateway table 1
+        return 0
+    }
+
+    func_ipdown()
+    {
+       return 0
+    }
+
+    logger -t vpnc-script "$IFNAME $1"
+
+    case "$1" in
+    up)
+      func_ipup
+      ;;
+    down)
+      func_ipdown
+      ;;
+    esac
+
+
+## Параметры запуска:
+
+    /opt/usr/bin/ruantiblock.sh start           # Включение ruantiblock. Создаются списки ipset, правила iptables и пр. При первом запуске выполняется обновление блэклиста
+    /opt/usr/bin/ruantiblock.sh stop            # Выключение ruantiblock. Очищаются все списки ipset, удаляются правила iptables. Трафик идет стандартным способом, tor или VPN не используется
+    /opt/usr/bin/ruantiblock.sh destroy         # То же, что и stop + удаление всех списков ipset
+    /opt/usr/bin/ruantiblock.sh restart         # Рестарт
+    /opt/usr/bin/ruantiblock.sh update          # Обновление блэклиста и списков ipset
+    /opt/usr/bin/ruantiblock.sh force-update    # Принудительное обновление блэклиста (может потребоваться в случае если предыдущее обновление выполнено некорректно или было прервано в процессе выполнения)
+    /opt/usr/bin/ruantiblock.sh total-proxy-on  # Включение режима полного прокси. Весь трафик всегда идёт через прокси (tor или VPN), списки блокировок не используются для фильтрации (работает при включенном ruantiblock)
+    /opt/usr/bin/ruantiblock.sh total-proxy-off # Выключение режима полного прокси (работает при включенном ruantiblock)
+    /opt/usr/bin/ruantiblock.sh status          # Вывод текущего статуса, а также общей инфо (кол-во записей в списках ipset, дату последнего обновления и пр.)
+    /opt/usr/bin/ruantiblock.sh status-html     # Обновление html-страницы статуса
+
+Инфо можно увидеть по URL: [http://my.router/custom/ruantiblock.html](http://my.router/custom/ruantiblock.html), либо в консоли: `/opt/usr/bin/ruantiblock.sh status`
+
+После изменения конфигурации ruantiblock.sh необходимо обязательно выполнить удаление всех сетов и правил, а также обновление (если оно не запустилось автоматически):
+
+    /opt/usr/bin/ruantiblock.sh destroy
+    /opt/usr/bin/ruantiblock.sh start
+    /opt/usr/bin/ruantiblock.sh update
+
+Файлы создаваемые скриптом в процессе работы находятся в директории `/opt/var/ruantiblock/` (будет создана автоматически при первом запуске скрипта).
+
+
+## Источники
+
+Основная идея взята из статьи: [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Всё что относится к VPN отсюда: [https://github.com/DontBeAPadavan/rublock-via-vpn](https://github.com/DontBeAPadavan/rublock-via-vpn).
+
