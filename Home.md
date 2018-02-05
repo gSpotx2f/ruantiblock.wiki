@@ -19,27 +19,29 @@ ruantiblock - решение позволяющее использовать в�
 
 ## Установка
 
-Установка пакетов из репозитория Entware:
+**1. Установка пакетов из репозитория Entware:**
 
     opkg install idn tor tor-geoip
 
-Скрипт ruantiblock.sh необходимо скачать в `/opt/usr/bin` и разрешить выполнение:
+**2. Скрипт ruantiblock.sh необходимо скачать в `/opt/usr/bin` и разрешить выполнение:**
 
     mkdir -p /opt/usr/bin
     wget --no-check-certificate -O /opt/usr/bin/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
     chmod +x /opt/usr/bin/ruantiblock.sh
 
-Также стартовый скрипт S40ruantiblock необходимо скачать в `/opt/etc/init.d` и разрешить выполнение:
+**3. Также стартовый скрипт S40ruantiblock необходимо скачать в `/opt/etc/init.d` и разрешить выполнение:**
 
     wget --no-check-certificate -O /opt/etc/init.d/S40ruantiblock https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/init.d/S40ruantiblock
     chmod +x /opt/etc/init.d/S40ruantiblock
 
-Далее, заменить файл конфигурации torrc `/opt/etc/tor/torrc`:
+**4. Далее, заменить файл конфигурации torrc `/opt/etc/tor/torrc`:**
 
     mv -f /opt/etc/tor/torrc /opt/etc/tor/torrc.default
     wget --no-check-certificate -O /opt/etc/tor/torrc https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/tor/torrc
 
 В файле `/opt/etc/tor/torrc` в параметре `TransListenAddress 192.168.0.1` ip-адрес LAN интерфейса роутера должен быть актуальным.
+
+Файлы, создаваемые скриптом в процессе работы, будут располагаться в директории `/opt/var/ruantiblock/` (будет создана автоматически при первом запуске скрипта).
 
 
 ## Настройка скрипта ruantiblock.sh
@@ -51,7 +53,7 @@ ruantiblock - решение позволяющее использовать в�
 
 ## Настройка прошивки
 
-В веб-интерфейсе роутера на странице `Персонализация -> Скрипты` в поле `Выполнить после полного запуска маршрутизатора:` (или в `/etc/storage/started_script.sh`) раскомментируйте следующие строки:
+**1. В веб-интерфейсе роутера на странице `Персонализация -> Скрипты` в поле `Выполнить после полного запуска маршрутизатора:` (или в `/etc/storage/started_script.sh`) раскомментируйте следующие строки:**
 
     modprobe ip_set
     modprobe ip_set_hash_ip
@@ -59,16 +61,16 @@ ruantiblock - решение позволяющее использовать в�
     modprobe ip_set_list_set
     modprobe xt_set
 
-На странице `Персонализация -> Скрипты` в поле `Выполнить после перезапуска правил брандмауэра:` (или в `/etc/storage/post_iptables_script.sh`) добавьте следующие строки:
+**2. На странице `Персонализация -> Скрипты` в поле `Выполнить после перезапуска правил брандмауэра:` (или в `/etc/storage/post_iptables_script.sh`) добавьте следующие строки:**
 
     RUAB="/opt/usr/bin/ruantiblock.sh"
     [ -f "$RUAB" ] && $RUAB renew-ipt
 
-На странице `LAN -> DHCP Server` в поле `Пользовательский файл конфигурации "dnsmasq.conf"` (или в `/etc/storage/dnsmasq/dnsmasq.conf`) добавьте следующую строку:
+**3. На странице `LAN -> DHCP Server` в поле `Пользовательский файл конфигурации "dnsmasq.conf"` (или в `/etc/storage/dnsmasq/dnsmasq.conf`) добавьте следующую строку:**
 
     conf-file=/opt/var/ruantiblock/ruantiblock.dnsmasq
 
-Также можно добавить задание для обновления в Cron (прим.: обновление списка каждый 5-й день в 05:00). На странице `Администрирование -> Сервисы` включите Cron (`Сервис Cron (планировщик)?`) и в поле `Задания планировщика (Crontab):` (или в `/etc/storage/cron/crontabs/admin`) добавьте следующую строку:
+**4. Также можно добавить задание для обновления в Cron (прим.: обновление списка каждый 5-й день в 05:00). На странице `Администрирование -> Сервисы` включите Cron (`Сервис Cron (планировщик)?`) и в поле `Задания планировщика (Crontab):` (или в `/etc/storage/cron/crontabs/admin`) добавьте следующую строку:**
 
     0 5 */5 * * /opt/usr/bin/ruantiblock.sh update
 
@@ -91,12 +93,13 @@ ruantiblock - решение позволяющее использовать в�
 
 (взято с [https://github.com/DontBeAPadavan/rublock-via-vpn/wiki](https://github.com/DontBeAPadavan/rublock-via-vpn/wiki))
 
-В веб-интерфейсе роутера на странице `VPN клиент` в поле `Расширенная конфигурация OpenVPN` допишите следующую команду:
+**1. В веб-интерфейсе роутера на странице `VPN клиент` в поле `Расширенная конфигурация OpenVPN` допишите следующую команду:**
 
     route-noexec
 
 Параметр `Направлять весь трафик через VPN интерфейс?` должен быть выставлен в `нет`.
-Далее, содержимое поля `Выполнить скрипт после подключения/отключения к VPN-серверу:` приведите к следующему виду:
+
+**2. Содержимое поля `Выполнить скрипт после подключения/отключения к VPN-серверу:` приведите к следующему виду:**
 
     #!/bin/sh
 
@@ -127,20 +130,71 @@ ruantiblock - решение позволяющее использовать в�
     esac
 
 
+## Установка ruantiblock в основную память роутера (для VPN-конфигурации)
+
+В данной конфигурации скрипт будет размещаться в `/etc/storage/ruantiblock.sh`, а директория с данными в `/tmp/var/ruantiblock`. Нужно иметь в виду, что в данной конфигурации обновление блэклиста будет выполняться каждый раз при перезагрузке роутера, сразу после запуска.
+
+**1. Скрипт ruantiblock.sh нужно скачать в `/etc/storage/ruantiblock.sh` и разрешить выполнение (после не забудьте записать хранилище во флеш-память):**
+
+    wget --no-check-certificate -O /etc/storage/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
+    chmod +x /etc/storage/ruantiblock.sh
+
+
+**2. В скрипте `/etc/storage/ruantiblock.sh` необходимо изменить следующие переменные:**
+
+    USE_IDN=0                   # idn отключаем, ибо нужно ставить из entware (теряем ~200 русскоязычных FQDN в блэклисте)
+    USE_HTML_STATUS=0           # отключаем страницу статуса в /opt/share/www/custom
+    DATA_DIR="/tmp/var/${NAME}" # DATA_DIR в /tmp/var/ruantiblock
+    INIT_SCRIPT="$0"            # это костыль для post_iptables_script.sh
+
+
+**3. На странице `Персонализация -> Скрипты` в поле `Выполнить после перезапуска правил брандмауэра:` (или в `/etc/storage/post_iptables_script.sh`) добавьте следующие строки:**
+
+    RUAB="/etc/storage/ruantiblock.sh"
+    [ -f "$RUAB" ] && $RUAB renew-ipt
+
+
+**4. На странице `LAN -> DHCP Server` в поле `Пользовательский файл конфигурации "dnsmasq.conf"` (или в `/etc/storage/dnsmasq/dnsmasq.conf`) добавьте следующую строку:**
+
+    conf-file=/tmp/var/ruantiblock/ruantiblock.dnsmasq
+
+
+**5. На странице `Персонализация -> Скрипты` в поле `Выполнить после полного запуска маршрутизатора:` (или в `/etc/storage/started_script.sh`) добавьте следующие строки:**
+
+    mkdir -p /tmp/var/ruantiblock
+    echo "" > /tmp/var/ruantiblock/ruantiblock.dnsmasq
+    /etc/storage/ruantiblock.sh start
+    /etc/storage/ruantiblock.sh update
+
+*Запуск ruantiblock при старте роутера. Костыль: echo создаёт пустой конфиг, чтобы dnsmasq смог запуститься сразу без ошибок, не дожидаясь окончания обновления.*
+
+
+**6. Задание для обновления в Cron. На странице `Администрирование -> Сервисы` включите Cron (`Сервис Cron (планировщик)?`) и в поле `Задания планировщика (Crontab):` (или в `/etc/storage/cron/crontabs/admin`) добавьте следующую строку:**
+
+    0 5 */5 * * /etc/storage/ruantiblock.sh update
+
+
+Также должен быть выполнен пункт 1 из раздела "Настройка прошивки" (раскомментировать строки с modprobe)...
+
+
+При вычислении памяти, необходимой для итоговых файлов конфигурации dnsmasq и ipset (ruantiblock.dnsmasq и ruantiblock.ip), нужно умоножать на 2, поскольку скрипт при обработке блэклиста сначала пишет во временный файл, в это время текущие файлы (предыдущего обновления) также присутствуют, а потом перемещает в основной. Это сделано для того, чтобы если в процессе обновления блэклиста произойдут изменения в сетевой конфигурации (ppp-соединение дропнется или перезапустится dnsmasq и пр.), конфиги были загружены корректно. На данный момент, при BL_UPDATE_MODE=1 и BLOCK_MODE=2 (т.е. реестр с antizapret.info, только домены и конфигурация с dnsmasq), необходимо не менее 6 Мб. свободного места для DATA_DIR (в /tmp) и сам скрипт весит 36 Кб (/etc/storage).
+
+
 ## Параметры запуска:
 
-    /opt/usr/bin/ruantiblock.sh start           # Включение ruantiblock. Создаются списки ipset, правила iptables и пр. При первом запуске выполняется обновление блэклиста
-    /opt/usr/bin/ruantiblock.sh stop            # Выключение ruantiblock. Очищаются все списки ipset, удаляются правила iptables. Трафик идет стандартным способом, tor или VPN не используется
-    /opt/usr/bin/ruantiblock.sh destroy         # То же, что и stop + удаление всех списков ipset
-    /opt/usr/bin/ruantiblock.sh restart         # Рестарт
-    /opt/usr/bin/ruantiblock.sh update          # Обновление блэклиста и списков ipset
-    /opt/usr/bin/ruantiblock.sh force-update    # Принудительное обновление блэклиста (может потребоваться в случае если предыдущее обновление выполнено некорректно или было прервано в процессе выполнения)
-    /opt/usr/bin/ruantiblock.sh total-proxy-on  # Включение режима полного прокси. Весь трафик всегда идёт через прокси (tor или VPN), списки блокировок не используются для фильтрации (работает при включенном ruantiblock)
-    /opt/usr/bin/ruantiblock.sh total-proxy-off # Выключение режима полного прокси (работает при включенном ruantiblock)
-    /opt/usr/bin/ruantiblock.sh status          # Вывод текущего статуса, а также общей инфо (кол-во записей в списках ipset, дату последнего обновления и пр.)
-    /opt/usr/bin/ruantiblock.sh status-html     # Обновление html-страницы статуса
+    ruantiblock.sh start           # Включение ruantiblock. Создаются списки ipset, правила iptables и пр. При первом запуске выполняется обновление блэклиста
+    ruantiblock.sh stop            # Выключение ruantiblock. Очищаются все списки ipset, удаляются правила iptables. Трафик идет стандартным способом, tor или VPN не используется
+    ruantiblock.sh destroy         # То же, что и stop + удаление всех списков ipset
+    ruantiblock.sh restart         # Рестарт
+    ruantiblock.sh update          # Обновление блэклиста и списков ipset
+    ruantiblock.sh force-update    # Принудительное обновление блэклиста (может потребоваться в случае если предыдущее обновление выполнено некорректно или было прервано в процессе выполнения)
+    ruantiblock.sh data-files      # Создание файлов ruantiblock.dnsmasq и ruantiblock.ip, без обновления сетевой конфигурации
+    ruantiblock.sh total-proxy-on  # Включение режима полного прокси. Весь трафик всегда идёт через прокси (tor или VPN), списки блокировок не используются для фильтрации (работает при включенном ruantiblock)
+    ruantiblock.sh total-proxy-off # Выключение режима полного прокси (работает при включенном ruantiblock)
+    ruantiblock.sh status          # Вывод текущего статуса, а также общей инфо (кол-во записей в списках ipset, дату последнего обновления и пр.)
+    ruantiblock.sh status-html     # Обновление html-страницы статуса
 
-Инфо можно увидеть по URL: [http://my.router/custom/ruantiblock.html](http://my.router/custom/ruantiblock.html), либо в консоли: `/opt/usr/bin/ruantiblock.sh status`
+Инфо можно увидеть по URL: [http://my.router/custom/ruantiblock.html](http://my.router/custom/ruantiblock.html), либо в консоли: `/opt/usr/bin/ruantiblock.sh status` или `/etc/storage/ruantiblock.sh status`, в зависимости от конфигурации.
 
 После изменения конфигурации ruantiblock.sh необходимо обязательно выполнить удаление всех сетов и правил, а также обновление (если оно не запустилось автоматически):
 
@@ -148,10 +202,13 @@ ruantiblock - решение позволяющее использовать в�
     /opt/usr/bin/ruantiblock.sh start
     /opt/usr/bin/ruantiblock.sh update
 
-Файлы создаваемые скриптом в процессе работы находятся в директории `/opt/var/ruantiblock/` (будет создана автоматически при первом запуске скрипта).
+или при установке в основную память:
+
+    /etc/storage/ruantiblock.sh destroy
+    /etc/storage/ruantiblock.sh start
+    /etc/storage/ruantiblock.sh update
 
 
 ## Источники
 
-Основная идея взята из статьи: [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Всё что относится к VPN отсюда: [https://github.com/DontBeAPadavan/rublock-via-vpn](https://github.com/DontBeAPadavan/rublock-via-vpn).
-
+Основная идея взята из статьи: [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Всё, что относится к VPN отсюда: [https://github.com/DontBeAPadavan/rublock-via-vpn](https://github.com/DontBeAPadavan/rublock-via-vpn).
