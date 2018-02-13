@@ -1,6 +1,6 @@
 ## Описание
 
-ruantiblock - решение позволяющее использовать выборочную проксификацию (посредством tor либо VPN-соединения) для доступа к заблокированным ресурсам из блэклиста с сайтов [http://antizapret.info](http://antizapret.info) или [http://rublacklist.net](http://rublacklist.net). При этом доступ к остальным ресурсам осуществляется напрямую. Написано на shell, "по мотивам" статьи [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Включает в себя, помимо текстового парсера, функции управления правилами iptables и списками ipset. Можно включать и отключать в любой момент, не нуждается в перезагрузке роутера при обновлении блэклиста (принудительно перезапускает dnsmasq). Может работать как с tor, так и с VPN конфигурацией. Парсер написан на awk и не требует установки дополнительных пакетов. Из зависимостей только tor (если используется tor-конфигурация) и, опционально, idn для преобразования кириллических доменов в punycode.
+ruantiblock - решение позволяющее использовать выборочную проксификацию (посредством tor либо VPN-соединения) для доступа к заблокированным ресурсам из блэклиста с сайтов [http://antizapret.info](http://antizapret.info) или [http://rublacklist.net](http://rublacklist.net). При этом доступ к остальным ресурсам осуществляется напрямую. Написано на основе статьи [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Включает в себя, помимо текстового парсера, функции управления правилами iptables и списками ipset. Можно включать и отключать в любой момент, не нуждается в перезагрузке роутера при обновлении блэклиста (принудительно перезапускает dnsmasq). Может работать как с tor, так и с VPN конфигурацией. При использовании VPN и awk-модуля не требует дополнительных пакетов и может быть установлено во внутреннюю память роутера.
 
 Решение создавалось для домашнего роутера с прошивкой от Padavan'а ([https://bitbucket.org/padavan/](https://bitbucket.org/padavan/)), хотя ни что не мешает использовать и в других Linux, при изменении некоторых настроек конфигурации...
 
@@ -8,47 +8,65 @@ ruantiblock - решение позволяющее использовать в�
 ## Требования
 
 +   Прошивка с ipset (любые сборки Padavan, кроме nano)
+
+
+## Зависимости (для стандартной установки в /opt)
+
 +   Развёрнутый репозиторий Entware
-
-
-## Зависимости
-
 +   Установленный и настроенный tor (для конфигурации с его использованием)
 +   Конвертор idn (для преобразования кириллических доменов в punycode)
++   Lua, luasocket
 
 
 ## Установка
 
 **1. Установка пакетов из репозитория Entware:**
 
-    opkg install idn tor tor-geoip
+    opkg install idn lua tor tor-geoip
 
-**2. Скрипт ruantiblock.sh необходимо скачать в `/opt/usr/bin` и разрешить выполнение:**
+**2. Модуль ltn12.lua необходимо скачать в `/opt/lib/lua`:**
+
+    mkdir -p /opt/lib/lua
+    wget --no-check-certificate -O /opt/lib/lua/ltn12.lua https://raw.githubusercontent.com/diegonehab/luasocket/master/src/ltn12.lua
+
+**3. Скрипт ruantiblock.sh и модули необходимо скачать в `/opt/usr/bin` и разрешить выполнение:**
 
     mkdir -p /opt/usr/bin
     wget --no-check-certificate -O /opt/usr/bin/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
+    wget --no-check-certificate -O /opt/usr/bin/ruab.az.fqdn.lua https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az.fqdn.lua
+    wget --no-check-certificate -O /opt/usr/bin/ruab.az.fqdn.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az.fqdn.sh
+    wget --no-check-certificate -O /opt/usr/bin/ruab.az-rbl.all.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az-rbl.all.sh
     chmod +x /opt/usr/bin/ruantiblock.sh
+    chmod +x /opt/usr/bin/ruab*
 
-**3. Также стартовый скрипт S40ruantiblock необходимо скачать в `/opt/etc/init.d` и разрешить выполнение:**
+**4. Также стартовый скрипт S40ruantiblock необходимо скачать в `/opt/etc/init.d` и разрешить выполнение:**
 
     wget --no-check-certificate -O /opt/etc/init.d/S40ruantiblock https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/init.d/S40ruantiblock
     chmod +x /opt/etc/init.d/S40ruantiblock
 
-**4. Далее, заменить файл конфигурации torrc `/opt/etc/tor/torrc`:**
+**5. Далее, заменить файл конфигурации torrc `/opt/etc/tor/torrc`:**
 
     mv -f /opt/etc/tor/torrc /opt/etc/tor/torrc.default
     wget --no-check-certificate -O /opt/etc/tor/torrc https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/tor/torrc
 
-В файле `/opt/etc/tor/torrc` в параметре `TransListenAddress 192.168.0.1` ip-адрес LAN интерфейса роутера должен быть актуальным.
+В файле `/opt/etc/tor/torrc` в параметре `TransPort 192.168.1.1:9040` ip-адрес LAN интерфейса роутера должен быть актуальным.
 
 Файлы, создаваемые скриптом в процессе работы, будут располагаться в директории `/opt/var/ruantiblock/` (будет создана автоматически при первом запуске скрипта).
 
 
 ## Настройка скрипта ruantiblock.sh
 
-По умолчанию скрипт работает в tor-конфигурации (`PROXY_MODE=1`) и, обычно, не требует настройки. Единственная переменная, на которую стоит обратить внимание - это `BLOCK_MODE`. Она определяет способ обхода блокировок: ip - все заблокированные ip адреса сразу загружаются в список ipset (жесткий вариант блокировки - провайдер просто дропает пакеты на все ip адреса из реестра, и заблокированными оказываются все сайты висящие на одном ip); FQDN - список ipset формирует dnsmasq, записи добавляются и удаляются динамически на основе DNS-запросов и таймаута (работает с провайдерами выполняющими блокировку по FQDN или URL). По умолчанию используется второй вариант - `BLOCK_MODE=2`. Если же ваш провайдер выполняет блокировку по ip, то необходимо изменить на `BLOCK_MODE=1`. Также отключение разрешения DNS-имен через альтернативный DNS-сервер значительно уменьшает размер итогового конфига dnsmasq (если Ваш провайдер не использует DNS-спуфинг): `ALT_NSLOOKUP=0`.
+По умолчанию скрипт работает в tor-конфигурации (`PROXY_MODE=1`) и использует lua-модуль (`ruab.az.fqdn.lua`, домены с antizapret.info). Shell-модули (awk) предназначены для тех случаев, когда нет возможности использовать lua (например, при установке ruantiblock во внутреннюю память роутера):
 
-В конфигурации с использованием VPN нужно включить поддержку VPN: переменная `PROXY_MODE=2`. А также, разумеется, необходимо настройть VPN-соединение в веб-интерфейсе прошивки.
+`ruab.az-rbl.all.sh` - универсальный модуль, работает с antizapret.info и rublacklist.net. Перменная `BL_UPDATE_MODE` определяет источник блэклиста: 1 - antizapret.info, 2 - rublacklist.net. `BLOCK_MODE` - определяет способ обхода блокировок: 1 - (ip) все заблокированные ip адреса сразу загружаются в список ipset (жесткий вариант блокировки - провайдер просто дропает пакеты на все ip адреса из реестра, и заблокированными оказываются все сайты висящие на одном ip); 2 - (FQDN) список ipset формирует dnsmasq, записи добавляются и удаляются динамически на основе DNS-запросов и таймаута (работает с провайдерами выполняющими блокировку по FQDN или URL).
+
+`ruab.az.fqdn.sh` - модуль только для списка FQDN с antizapret.info (http://api.antizapret.info/group.php?data=domain). Работает немного быстрее предыдущего.
+
+В основном скрипте `ruantiblock.sh` используемый модуль определяется переменной `BLLIST_MODULE_CMD`.
+
+Отключение разрешения DNS-имен через альтернативный DNS-сервер значительно уменьшает размер итогового конфига dnsmasq (если Ваш провайдер не использует DNS-спуфинг). В ruab.az-rbl.all.sh и ruab.az.fqdn.sh - переменная `ALT_NSLOOKUP=0`, в ruab.az.fqdn.lua - `altNsLookup = false`.
+
+Для конфигурации с использованием VPN нужно включить поддержку VPN: переменная `PROXY_MODE=2`. А также, разумеется, необходимо настройть VPN-соединение в веб-интерфейсе прошивки.
 
 
 ## Настройка прошивки
@@ -74,7 +92,10 @@ ruantiblock - решение позволяющее использовать в�
 
     0 5 */5 * * /opt/usr/bin/ruantiblock.sh update
 
-По завершении настройки перезагрузите роутер. После первого старта ruantiblock.sh автоматически начнется обновление блэклиста. Поскольку сразу после запуска роутера конфигурационный файл `/opt/var/ruantiblock/ruantiblock.dnsmasq` отсутствует, то dnsmasq не сможет запуститься до конца обновления ruantiblock.sh и будет сильно ругаться в лог. Когда процесс обновления завершится, файл `/opt/var/ruantiblock/ruantiblock.dnsmasq` будет создан и dnsmasq начнет нормально функционировать...
+По завершении настройки перезагрузите роутер и выполните обновление:
+
+    /opt/usr/bin/ruantiblock.sh update
+
 
 Или можно без перезагрузки роутера. Просто выполните в консоли:
 
@@ -85,8 +106,7 @@ ruantiblock - решение позволяющее использовать в�
     modprobe xt_set
     /opt/etc/init.d/S35tor start
     /opt/etc/init.d/S40ruantiblock start
-
-Обновление блэклиста с antizapret.info (только FQDN) занимает порядка 4-х минут на "чистом" RT-N56U B1 при стандартной конфигурации скрипта. Если использовать полный блэклист с rublacklist.net, то обновление длится около 10-ти минут. Скрипт ест около 50% CPU во время работы и где-то 15Мб. RAM под конец обработки списка...
+    /opt/usr/bin/ruantiblock.sh update
 
 
 ## Настройки прошивки для VPN-конфигурации
@@ -130,55 +150,79 @@ ruantiblock - решение позволяющее использовать в�
     esac
 
 
-## Установка ruantiblock в основную память роутера (для VPN-конфигурации)
+## Установка ruantiblock во внутреннюю память роутера (для VPN-конфигурации)
 
 В данной конфигурации скрипт будет размещаться в `/etc/storage/ruantiblock.sh`, а директория с данными в `/tmp/var/ruantiblock`. Нужно иметь в виду, что в данной конфигурации обновление блэклиста будет выполняться каждый раз при перезагрузке роутера, сразу после запуска.
 
-**1. Скрипт ruantiblock.sh нужно скачать в `/etc/storage` и разрешить выполнение:**
+**1. Скрипт ruantiblock.sh и необходимые модули нужно скачать в `/etc/storage` и разрешить выполнение:**
 
     wget --no-check-certificate -O /etc/storage/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
+    wget --no-check-certificate -O /etc/storage/ruab.az.fqdn.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az.fqdn.sh
+    wget --no-check-certificate -O /etc/storage/ruab.az-rbl.all.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az-rbl.all.sh
     chmod +x /etc/storage/ruantiblock.sh
+    chmod +x /etc/storage/ruab*
 
 
 **2. В скрипте `/etc/storage/ruantiblock.sh` необходимо изменить следующие переменные:**
 
-    USE_IDN=0                   # idn отключаем, ибо нужно ставить из entware
-    USE_HTML_STATUS=0           # отключаем страницу статуса в /opt/share/www/custom
+    USE_HTML_STATUS=0                                   # отключаем страницу статуса в /opt/share/www/custom
+    DATA_DIR="/tmp/var/${NAME}"                         # DATA_DIR в /tmp/var/ruantiblock
+    INIT_SCRIPT="$0"                                    # это костыль для post_iptables_script.sh
+    MODULES_DIR="/etc/storage"                          # директория в которой находятся модули для получения и обработки блэклиста
+    BLLIST_MODULE_CMD="${MODULES_DIR}/ruab.az.fqdn.sh"  # модуль ruab.az.fqdn.sh
+
+
+**3. В скрипте `/etc/storage/ruab.az.fqdn.sh` необходимо изменить следующие переменные:**
+
+    USE_IDN=0                   # отключаем idn
     DATA_DIR="/tmp/var/${NAME}" # DATA_DIR в /tmp/var/ruantiblock
-    INIT_SCRIPT="$0"            # это костыль для post_iptables_script.sh
 
 
-**3. На странице `Персонализация -> Скрипты` в поле `Выполнить после перезапуска правил брандмауэра:` (или в `/etc/storage/post_iptables_script.sh`) добавьте следующие строки:**
+**4. На странице `Персонализация -> Скрипты` в поле `Выполнить после перезапуска правил брандмауэра:` (или в `/etc/storage/post_iptables_script.sh`) добавьте следующие строки:**
 
     RUAB="/etc/storage/ruantiblock.sh"
     [ -f "$RUAB" ] && $RUAB renew-ipt
 
 
-**4. На странице `LAN -> DHCP Server` в поле `Пользовательский файл конфигурации "dnsmasq.conf"` (или в `/etc/storage/dnsmasq/dnsmasq.conf`) добавьте следующую строку:**
+**5. На странице `LAN -> DHCP Server` в поле `Пользовательский файл конфигурации "dnsmasq.conf"` (или в `/etc/storage/dnsmasq/dnsmasq.conf`) добавьте следующую строку:**
 
     conf-file=/tmp/var/ruantiblock/ruantiblock.dnsmasq
 
 
-**5. На странице `Персонализация -> Скрипты` в поле `Выполнить после полного запуска маршрутизатора:` (или в `/etc/storage/started_script.sh`) добавьте следующие строки:**
+**6. На странице `Персонализация -> Скрипты` в поле `Выполнить после полного запуска маршрутизатора:` (или в `/etc/storage/started_script.sh`) добавьте следующие строки:**
 
-    mkdir -p /tmp/var/ruantiblock
-    echo "" > /tmp/var/ruantiblock/ruantiblock.dnsmasq
     /etc/storage/ruantiblock.sh start
     /etc/storage/ruantiblock.sh update
 
-*Запуск ruantiblock при старте роутера. Костыль: echo создаёт пустой конфиг, чтобы dnsmasq смог запуститься сразу без ошибок, не дожидаясь окончания обновления.*
+*Запуск ruantiblock при старте роутера.*
 
 
-**6. Задание для обновления в Cron. На странице `Администрирование -> Сервисы` включите Cron (`Сервис Cron (планировщик)?`) и в поле `Задания планировщика (Crontab):` (или в `/etc/storage/cron/crontabs/admin`) добавьте следующую строку:**
+**7. Задание для обновления в Cron. На странице `Администрирование -> Сервисы` включите Cron (`Сервис Cron (планировщик)?`) и в поле `Задания планировщика (Crontab):` (или в `/etc/storage/cron/crontabs/admin`) добавьте следующую строку:**
 
     0 5 */5 * * /etc/storage/ruantiblock.sh update
 
 
 Также должен быть выполнен пункт 1 из раздела "Настройка прошивки" (раскомментировать строки с modprobe)...
 
-После установки не забудьте записать хранилище `/etc/storage` во флеш-память.
+После установки не забудьте записать хранилище `/etc/storage` во флеш-память перед перезагрузкой роутера.
 
-На данный момент, при BL_UPDATE_MODE=1 и BLOCK_MODE=2 (т.е. реестр с antizapret.info, только домены и конфигурация с dnsmasq), необходимо не менее 3 Мб. свободного места для DATA_DIR (в /tmp) и сам скрипт весит 35 Кб (/etc/storage).
+На данный момент, при использовании модуля `ruab.az.fqdn.sh` (т.е. реестр с antizapret.info, только домены и конфигурация с dnsmasq) и разрешении имен через альтернативный DNS (`ALT_NSLOOKUP=1`), необходимо не менее 5 Мб. свободного места для DATA_DIR (в /tmp) и сами скрипты весят ~50 Кб (/etc/storage).
+
+
+## Пользовательские записи в блэклисте
+
+Можно добавлять собственные записи к списку блокировок (не заблокированные сайты на которые необходимо всегда ходить через прокси). Эта функция включается переменной `ADD_USER_ENTRIES=1` в основном скрипте `ruantiblock.sh`. Нужно создать текстовый файл с записями (ip, CIDR или FQDN, одна на строку) `/opt/var/ruantiblock/user_entries`, либо при установке во внутреннюю память: `/etc/storage/user_entries` (также необходимо изменить переменную `USER_ENTRIES_FILE="/etc/storage/user_entries"` в `ruantiblock.sh`). В записях FQDN можно задать DNS-сервер для разрешения данного домена (через пробел). Также можно комментировать строки (#).
+
+Пример файла `user_entries`:
+
+    # FQDN
+    domain.net
+    # FQDN с DNS-сервером
+    sub.domain.com 8.8.8.8
+    # ip
+    74.125.131.19
+    # CIDR
+    74.125.0.0/16
 
 
 ## Параметры запуска:
@@ -195,9 +239,9 @@ ruantiblock - решение позволяющее использовать в�
     ruantiblock.sh status          # Вывод текущего статуса, а также общей инфо (кол-во записей в списках ipset, дату последнего обновления и пр.)
     ruantiblock.sh status-html     # Обновление html-страницы статуса
 
-Инфо можно увидеть по URL: [http://my.router/custom/ruantiblock.html](http://my.router/custom/ruantiblock.html), либо в консоли: `/opt/usr/bin/ruantiblock.sh status` или `/etc/storage/ruantiblock.sh status`, в зависимости от конфигурации.
+Инфо можно увидеть по URL: [http://my.router/custom/ruantiblock.html](http://my.router/custom/ruantiblock.html), либо в консоли: `/opt/usr/bin/ruantiblock.sh status` или `/etc/storage/ruantiblock.sh status`, в зависимости от установки.
 
-После изменения конфигурации ruantiblock.sh необходимо обязательно выполнить удаление всех сетов и правил iptables, а также обновление (если оно не запустилось автоматически):
+После изменения конфигурации ruantiblock.sh необходимо обязательно выполнить удаление всех сетов и правил iptables, а также обновление:
 
     /opt/usr/bin/ruantiblock.sh destroy
     /opt/usr/bin/ruantiblock.sh start
@@ -213,3 +257,8 @@ ruantiblock - решение позволяющее использовать в�
 ## Источники
 
 Основная идея взята из статьи: [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Всё, что относится к VPN отсюда: [https://github.com/DontBeAPadavan/rublock-via-vpn](https://github.com/DontBeAPadavan/rublock-via-vpn).
+
+
+## Если lua из Enware-ng выдаёт "segmentation fault"...
+
+Решение: [https://forum.ixbt.com/topic.cgi?id=14:64851:6825#6825](https://forum.ixbt.com/topic.cgi?id=14:64851:6825#6825)
