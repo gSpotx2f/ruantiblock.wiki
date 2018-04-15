@@ -15,14 +15,14 @@ ruantiblock - решение позволяющее использовать в�
 +   Развёрнутый репозиторий Entware
 +   Установленный и настроенный tor (для конфигурации с его использованием)
 +   Конвертор idn (для преобразования кириллических доменов в punycode)
-+   Lua, luasocket
++   Lua, ltn12
 
 
 ## Установка
 
 **1. Установка пакетов из репозитория Entware:**
 
-    opkg install idn lua tor tor-geoip
+    opkg install lua idn tor tor-geoip
 
 **2. Модуль ltn12.lua необходимо скачать в `/opt/lib/lua`:**
 
@@ -33,7 +33,7 @@ ruantiblock - решение позволяющее использовать в�
 
     mkdir -p /opt/usr/bin
     wget --no-check-certificate -O /opt/usr/bin/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
-    wget --no-check-certificate -O /opt/usr/bin/ruab.az.fqdn.lua https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az.fqdn.lua
+    wget --no-check-certificate -O /opt/usr/bin/ruab.az-rbl.all.lua https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az-rbl.all.lua
     wget --no-check-certificate -O /opt/usr/bin/ruab.az.fqdn.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az.fqdn.sh
     wget --no-check-certificate -O /opt/usr/bin/ruab.az-rbl.all.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az-rbl.all.sh
     chmod +x /opt/usr/bin/ruantiblock.sh
@@ -56,15 +56,17 @@ ruantiblock - решение позволяющее использовать в�
 
 ## Настройка скрипта ruantiblock.sh
 
-По умолчанию скрипт работает в tor-конфигурации (`PROXY_MODE=1`) и использует lua-модуль (`ruab.az.fqdn.lua`, домены с antizapret.info). Shell-модули (awk) предназначены для тех случаев, когда нет возможности использовать lua (например, при установке ruantiblock во внутреннюю память роутера):
+По умолчанию скрипт работает в tor-конфигурации (`PROXY_MODE=1`) и использует lua-модуль (`ruab.az-rbl.all.lua`, домены с antizapret.info). Shell-модули (awk) предназначены для тех случаев, когда нет возможности использовать lua (например, при установке ruantiblock во внутреннюю память роутера).
 
-`ruab.az-rbl.all.sh` - универсальный модуль, работает с antizapret.info и rublacklist.net. Перменная `BL_UPDATE_MODE` определяет источник блэклиста: 1 - antizapret.info, 2 - rublacklist.net. `BLOCK_MODE` - определяет способ обхода блокировок: 1 - (ip) все заблокированные ip адреса сразу загружаются в список ipset (жесткий вариант блокировки - провайдер просто дропает пакеты на все ip адреса из реестра, и заблокированными оказываются все сайты висящие на одном ip); 2 - (FQDN) список ipset формирует dnsmasq, записи добавляются и удаляются динамически на основе DNS-запросов и таймаута (работает с провайдерами выполняющими блокировку по FQDN или URL).
+`ruab.az-rbl.all.lua` - универсальный модуль, работает с antizapret.info и rublacklist.net. Перменная `blSource` определяет источник блэклиста: `antizapret` - antizapret.info, `rublacklist` - rublacklist.net. `blockMode` - определяет способ обхода блокировок: `ip` - все заблокированные ip адреса сразу загружаются в список ipset (жесткий вариант блокировки - провайдер просто дропает пакеты на все ip адреса из реестра, и заблокированными оказываются все сайты висящие на одном ip); `fqdn` - список ipset формирует dnsmasq, записи добавляются и удаляются динамически на основе DNS-запросов и таймаута (работает с провайдерами выполняющими блокировку по FQDN или URL).
+
+`ruab.az-rbl.all.sh` - универсальный модуль, работает с antizapret.info и rublacklist.net. Перменная `BL_UPDATE_MODE` определяет источник блэклиста: 1 - antizapret.info, 2 - rublacklist.net. `BLOCK_MODE` - определяет способ обхода блокировок: `1` - (ip) все заблокированные ip адреса сразу загружаются в список ipset (жесткий вариант блокировки - провайдер просто дропает пакеты на все ip адреса из реестра, и заблокированными оказываются все сайты висящие на одном ip); `2` - (FQDN) список ipset формирует dnsmasq, записи добавляются и удаляются динамически на основе DNS-запросов и таймаута (работает с провайдерами выполняющими блокировку по FQDN или URL).
 
 `ruab.az.fqdn.sh` - модуль только для списка FQDN с antizapret.info (http://api.antizapret.info/group.php?data=domain). Работает немного быстрее предыдущего.
 
 В основном скрипте `ruantiblock.sh` используемый модуль определяется переменной `BLLIST_MODULE_CMD`.
 
-Отключение разрешения DNS-имен через альтернативный DNS-сервер значительно уменьшает размер итогового конфига dnsmasq (если Ваш провайдер не использует DNS-спуфинг). В ruab.az-rbl.all.sh и ruab.az.fqdn.sh - переменная `ALT_NSLOOKUP=0`, в ruab.az.fqdn.lua - `altNsLookup = false`.
+Отключение разрешения DNS-имен через альтернативный DNS-сервер значительно уменьшает размер итогового конфига dnsmasq (если Ваш провайдер не использует DNS-спуфинг). В ruab.az-rbl.all.sh и ruab.az.fqdn.sh - переменная `ALT_NSLOOKUP=0`, в ruab.az-rbl.all.lua - `altNsLookup = false`.
 
 Для конфигурации с использованием VPN нужно включить поддержку VPN: переменная `PROXY_MODE=2`. А также, разумеется, необходимо настройть VPN-соединение в веб-интерфейсе прошивки.
 
