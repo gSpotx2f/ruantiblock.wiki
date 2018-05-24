@@ -15,14 +15,14 @@ ruantiblock - решение позволяющее использовать в�
 +   Развёрнутый репозиторий Entware
 +   Установленный и настроенный tor (для конфигурации с его использованием)
 +   Конвертор idn (для преобразования кириллических доменов в punycode)
-+   Lua, ltn12
++   Lua, luasocket, ltn12
 
 
 ## Установка
 
 **1. Установка пакетов из репозитория Entware:**
 
-    opkg install lua idn tor tor-geoip
+    opkg install lua luasocket idn tor tor-geoip
 
 **2. Модуль ltn12.lua необходимо скачать в `/opt/lib/lua`:**
 
@@ -271,7 +271,7 @@ ruantiblock - решение позволяющее использовать в�
 
 ## Источники
 
-Основная идея взята из статьи: [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Всё, что относится к VPN отсюда: [https://github.com/DontBeAPadavan/rublock-via-vpn](https://github.com/DontBeAPadavan/rublock-via-vpn).
+Основная идея взята из статьи: [https://habrahabr.ru/post/270657](https://habrahabr.ru/post/270657). Всё, что относится к VPN, отсюда: [https://github.com/DontBeAPadavan/rublock-via-vpn](https://github.com/DontBeAPadavan/rublock-via-vpn).
 
 
 ## Если lua из Enware-ng выдаёт "segmentation fault"...
