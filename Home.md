@@ -1,6 +1,6 @@
 ## Описание
 
-ruantiblock - решение позволяющее использовать выборочную проксификацию (посредством tor либо VPN-соединения) для доступа к заблокированным ресурсам из блэклиста с сайтов [http://antizapret.info](http://antizapret.info) или [http://rublacklist.net](http://rublacklist.net). При этом доступ к остальным ресурсам осуществляется напрямую. Включает в себя, помимо текстового парсера, функции управления правилами iptables и списками ipset. Можно включать и отключать в любой момент, не нуждается в перезагрузке роутера при обновлении блэклиста (принудительно перезапускает dnsmasq). Может работать как с tor, так и с VPN конфигурацией. При использовании VPN и awk-модуля не требует дополнительных пакетов и может быть установлено во внутреннюю память роутера.
+ruantiblock - решение позволяющее использовать выборочную проксификацию (посредством tor либо VPN-соединения) для доступа к заблокированным ресурсам из блэклиста с сайтов [http://antizapret.info](http://antizapret.info), [http://rublacklist.net](http://rublacklist.net) и [zapret-info](https://github.com/zapret-info/z-i), или из списка созданного пользователем. При этом доступ к остальным ресурсам осуществляется напрямую. Включает в себя, помимо текстового парсера, функции управления правилами iptables и списками ipset. Можно включать и отключать в любой момент, не нуждается в перезагрузке роутера при обновлении блэклиста (принудительно перезапускает dnsmasq). Может работать как с tor, так и с VPN конфигурацией. При использовании VPN и awk-модуля не требует дополнительных пакетов и может быть установлено во внутреннюю память роутера.
 
 Решение создавалось для домашнего роутера с прошивкой от Padavan'а ([https://bitbucket.org/padavan/](https://bitbucket.org/padavan/)), хотя ни что не мешает использовать и в других Linux, при изменении некоторых настроек конфигурации...
 
@@ -12,6 +12,8 @@ ruantiblock - решение позволяющее использовать в�
 **[Установка в /opt с использованием Entware. VPN конфигурация](https://github.com/gSpotx2f/ruantiblock/wiki/%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0-%D0%B2--opt-%D1%81-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%D0%BC-Entware.-VPN-%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D1%8F)**
 
 **[Установка во внутреннюю память без использования Entware. VPN конфигурация](https://github.com/gSpotx2f/ruantiblock/wiki/%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0-%D0%B2%D0%BE-%D0%B2%D0%BD%D1%83%D1%82%D1%80%D0%B5%D0%BD%D0%BD%D1%8E%D1%8E-%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D1%8C-%D0%B1%D0%B5%D0%B7-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-Entware.-VPN-%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%86%D0%B8%D1%8F)**
+
+**[Установка с использованием собственного списка блокировок (без загрузки и обработки блэклистов с antizapret.info и rublacklist.net)](https://github.com/gSpotx2f/ruantiblock/wiki/%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0-%D1%81-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%D0%BC-%D1%81%D0%BE%D0%B1%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE-%D1%81%D0%BF%D0%B8%D1%81%D0%BA%D0%B0-%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%BE%D0%BA-(%D0%B1%D0%B5%D0%B7-%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8-%D0%B8-%D0%BE%D0%B1%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B8-%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D0%BD%D0%B8%D1%85-%D0%B1%D0%BB%D1%8D%D0%BA%D0%BB%D0%B8%D1%81%D1%82%D0%BE%D0%B2-%D1%81-antizapret.info-%D0%B8-rublacklist.net))**
 
 
 ## Режимы обновления блэклиста и парсеры
@@ -30,9 +32,9 @@ ruantiblock - решение позволяющее использовать в�
 
 Модули-парсеры:
 
-`ruab.az-rbl.all.lua` - универсальный модуль, работает с antizapret.info и rublacklist.net. Перменная `BL_UPDATE_MODE` определяет источник блэклиста: `antizapret` - antizapret.info, `rublacklist` - rublacklist.net. Это стандартный модуль, работает быстро, но требует установки lua из Entware.
+`ruab.az-rbl.all.lua` - универсальный модуль, работает с antizapret.info, rublacklist.net и zapret-info. Перменная `BL_UPDATE_MODE` определяет источник блэклиста: `antizapret` - antizapret.info, `rublacklist` - rublacklist.net, `zapret-info` - https://raw.githubusercontent.com/zapret-info/z-i/master/dump.csv. Это стандартный модуль, работает быстро, но требует установки lua из Entware.
 
-`ruab.az-rbl.all.sh` - универсальный модуль, работает с antizapret.info и rublacklist.net. Перменная `BL_UPDATE_MODE` определяет источник блэклиста: `antizapret` - antizapret.info, `rublacklist` - rublacklist.net. Написан на awk, не требует зависимостей и даже наличия Entware на роутере. Работает значительно медленнее предыдущего парсера если используется awk из прошивки роутера (`/usr/bin/awk`). Однако, при использовании awk из Entware (`/opt/bin/awk`) скорость работы значительно возрастает.
+`ruab.az-rbl.all.sh` - универсальный модуль, работает с antizapret.info, rublacklist.net и zapret-info. Перменная `BL_UPDATE_MODE` определяет источник блэклиста: `antizapret` - antizapret.info, `rublacklist` - rublacklist.net, `zapret-info` - https://raw.githubusercontent.com/zapret-info/z-i/master/dump.csv. Написан на awk, не требует зависимостей и даже наличия Entware на роутере. Работает значительно медленнее предыдущего парсера если используется awk из прошивки роутера (`/usr/bin/awk`). Однако, при использовании awk из Entware (`/opt/bin/awk`) скорость работы значительно возрастает.
 
 `ruab.az.fqdn.sh` - модуль только для списка FQDN с antizapret.info (http://api.antizapret.info/group.php?data=domain). Это опциональный упрощённый awk-модуль, работает немного быстрее чем `ruab.az-rbl.all.sh` в режиме fqdn.
 
@@ -90,9 +92,9 @@ ruantiblock - решение позволяющее использовать в�
 
 ## Пользовательские записи в блэклисте
 
-Можно добавлять собственные записи к списку блокировок (не заблокированные сайты на которые необходимо всегда ходить через прокси). Эта функция включается переменной `ADD_USER_ENTRIES=1` в основном скрипте `ruantiblock.sh`. Нужно создать текстовый файл с записями (ip, CIDR или FQDN, одна на строку) `/opt/var/ruantiblock/user_entries`, либо при установке во внутреннюю память: `/etc/storage/user_entries` (также необходимо изменить переменную `USER_ENTRIES_FILE="/etc/storage/user_entries"` в `ruantiblock.sh`, чтобы сохранить этот файл в storage). В записях FQDN можно задать DNS-сервер для разрешения данного домена (через пробел). Также можно комментировать строки (# - первый символ строки).
+Можно добавлять собственные записи к списку блокировок (не заблокированные сайты на которые необходимо всегда ходить через прокси). Эта функция включается переменной `ADD_USER_ENTRIES=1` в основном скрипте `ruantiblock.sh`. Нужно создать текстовый файл с записями (ip, CIDR или FQDN, одна на строку) `/opt/etc/ruab_user_entries`, либо при установке во внутреннюю память: `/etc/storage/ruab_user_entries` (также необходимо изменить переменную `USER_ENTRIES_FILE="/etc/storage/ruab_user_entries"` в `ruantiblock.sh`, чтобы сохранить этот файл в storage). В записях FQDN можно задать DNS-сервер для разрешения данного домена (через пробел). Также можно комментировать строки (# - первый символ строки).
 
-Пример файла `user_entries`:
+Пример файла `ruab_user_entries`:
 
     # FQDN
     domain.net
@@ -110,7 +112,7 @@ ruantiblock - решение позволяющее использовать в�
 
     ruantiblock.sh start           # Включение ruantiblock. Создаются списки ipset, правила iptables и пр.
     ruantiblock.sh stop            # Выключение ruantiblock. Очищаются все списки ipset, удаляются правила iptables. Трафик идет стандартным способом, tor или VPN не используется
-    ruantiblock.sh destroy         # То же, что и stop + удаление всех списков ipset
+    ruantiblock.sh destroy         # То же, что и stop + удаление всех списков ipset и очистка файлов ruantiblock.dnsmasq и ruantiblock.ip
     ruantiblock.sh restart         # Рестарт
     ruantiblock.sh update          # Обновление блэклиста и списков ipset
     ruantiblock.sh force-update    # Принудительное обновление блэклиста (может потребоваться в случае если предыдущее обновление выполнено некорректно или было прервано в процессе выполнения)
