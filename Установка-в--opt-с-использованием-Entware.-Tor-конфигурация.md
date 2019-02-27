@@ -11,27 +11,27 @@
 +   Развёрнутый репозиторий Entware
 +   Установленный и настроенный tor
 +   Конвертор idn (для преобразования кириллических доменов в punycode)
-+   Lua, luasocket, ltn12
++   Lua, luasocket, ltn12, luasec
 
 
 ## Установка
 
 **1. Установка пакетов из репозитория Entware:**
 
-    opkg install lua luasocket idn tor tor-geoip
+    opkg install lua luasocket luasec idn tor tor-geoip
 
 **2. Модуль ltn12.lua необходимо скачать в `/opt/lib/lua`:**
 
-    mkdir -p /opt/lib/lua
+    mkdir -p /opt/lib/lua /opt/etc/ruantiblock
     wget --no-check-certificate -O /opt/lib/lua/ltn12.lua https://raw.githubusercontent.com/diegonehab/luasocket/master/src/ltn12.lua
 
 **3. Скрипт ruantiblock.sh и модули необходимо скачать в `/opt/usr/bin` и разрешить выполнение:**
 
     mkdir -p /opt/usr/bin
     wget --no-check-certificate -O /opt/usr/bin/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
-    wget --no-check-certificate -O /opt/usr/bin/ruab.az-rbl.all.lua https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az-rbl.all.lua
-    wget --no-check-certificate -O /opt/usr/bin/ruab.az.fqdn.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az.fqdn.sh
-    wget --no-check-certificate -O /opt/usr/bin/ruab.az-rbl.all.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab.az-rbl.all.sh
+    wget --no-check-certificate -O /opt/usr/bin/ruab_parser.lua https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab_parser.lua
+    wget --no-check-certificate -O /opt/usr/bin/ruab_parser.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab_parser.sh
+    wget --no-check-certificate -O /opt/etc/ruantiblock/ruantiblock.conf https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/ruantiblock/ruantiblock.conf
     chmod +x /opt/usr/bin/ruantiblock.sh
     chmod +x /opt/usr/bin/ruab*
 
@@ -52,7 +52,7 @@
 
 ## Настройка ruantiblock
 
-Данная конфигурация не требует настроек в скриптах ruantiblock.
+Данная конфигурация не требует настройки ruantiblock.
 
 
 ## Настройка прошивки
