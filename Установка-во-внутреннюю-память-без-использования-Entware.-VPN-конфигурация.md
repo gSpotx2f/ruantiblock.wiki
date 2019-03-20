@@ -34,6 +34,7 @@
     HTML_INFO=0                                         # отключаем страницу статуса в /opt/share/www/custom
     BLLIST_MODULE_CMD="/etc/storage/ruab_parser.sh"     # модуль ruab_parser.sh
     USE_IDN=0                                           # отключаем idn (нет в прошивке)
+    USE_ICONV=0                                         # отключаем iconv (нет в прошивке)
 
 **2. В скрипте `/etc/storage/ruantiblock.sh` необходимо изменить следующие переменные:**
 
@@ -87,7 +88,7 @@
         ip route flush table 1
         ip rule del table 1
         ip rule add fwmark 1 table 1 priority 1000
-        ip route add default via $route_vpn_gateway table 1
+        ip route add default via $IPREMOTE table 1
         return 0
     }
 
