@@ -10,7 +10,7 @@
 
 +   Развёрнутый репозиторий Entware
 +   Настроенный и работающий VPN-клиент
-+   Конвертор idn (для преобразования кириллических доменов в punycode)
++   Конверторы iconv и idn для преобразования кириллических доменов в punycode
 +   Lua, luasocket, ltn12, luasec
 
 
@@ -18,7 +18,7 @@
 
 **1. Установка пакетов из репозитория Entware:**
 
-    opkg install lua luasocket luasec idn
+    opkg install lua luasocket luasec idn iconv
 
 **2. Модуль ltn12.lua необходимо скачать в `/opt/lib/lua`:**
 
@@ -85,7 +85,7 @@
         ip route flush table 1
         ip rule del table 1
         ip rule add fwmark 1 table 1 priority 1000
-        ip route add default via $route_vpn_gateway table 1
+        ip route add default via $IPREMOTE table 1
         return 0
     }
 
