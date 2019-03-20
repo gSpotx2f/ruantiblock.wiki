@@ -18,7 +18,7 @@
 
 **1. Установка пакетов из репозитория Entware:**
 
-    opkg install lua luasocket luasec idn tor tor-geoip
+    opkg install lua luasocket luasec idn iconv tor tor-geoip
 
 **2. Модуль ltn12.lua необходимо скачать в `/opt/lib/lua`:**
 
