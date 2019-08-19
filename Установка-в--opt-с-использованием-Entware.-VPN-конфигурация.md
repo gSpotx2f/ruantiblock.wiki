@@ -1,3 +1,6 @@
+Установка в /opt с использованием Entware. VPN конфигурация
+
+
 Эта конфигурация предполагает использование VPN для доступа к заблокированным хостам. Ruantiblock и необходимые зависимости будут установлены в дерево /opt. Перед началом убедитесь, что на роутере настроен и работает VPN-клиент и развёрнут репозиторий [Entware](https://bitbucket.org/padavan/rt-n56u/wiki/RU/%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20Entware).
 
 
@@ -39,6 +42,8 @@
 
     wget --no-check-certificate -O /opt/etc/init.d/S40ruantiblock https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/init.d/S40ruantiblock
     chmod +x /opt/etc/init.d/S40ruantiblock
+
+**5. [На устройствах с оперативной памятью 128мб и менее желательно подключить SWAP-файл на внешнем носителе](https://bitbucket.org/padavan/rt-n56u/wiki/RU/%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20SWAP-%D1%84%D0%B0%D0%B9%D0%BB%D0%B0)**
 
 Файлы, создаваемые скриптом в процессе работы, будут располагаться в директории `/opt/var/ruantiblock/` (будет создана автоматически при первом запуске скрипта).
 
