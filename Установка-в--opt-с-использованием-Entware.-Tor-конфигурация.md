@@ -1,3 +1,6 @@
+Установка в /opt с использованием Entware. Tor конфигурация
+
+
 В этой конфигурации доступ к заблокированным хостам будет осуществляться через сеть [Tor](https://www.torproject.org). Tor, ruantiblock и необходимые зависимости будут установлены в дерево /opt. Перед началом убедитесь, что на роутере развёрнут репозиторий [Entware](https://bitbucket.org/padavan/rt-n56u/wiki/RU/%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20Entware).
 
 
@@ -46,6 +49,8 @@
     wget --no-check-certificate -O /opt/etc/tor/torrc https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/tor/torrc
 
 В файле `/opt/etc/tor/torrc` в параметре `TransPort 192.168.1.1:9040` ip-адрес должен быть адресом вашего роутера в LAN (при начальных заводских настройках это: `192.168.1.1`).
+
+**6. [На устройствах с оперативной памятью 128мб и менее желательно подключить SWAP-файл на внешнем носителе](https://bitbucket.org/padavan/rt-n56u/wiki/RU/%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20SWAP-%D1%84%D0%B0%D0%B9%D0%BB%D0%B0)**
 
 Файлы, создаваемые скриптом в процессе работы, будут располагаться в директории `/opt/var/ruantiblock/` (будет создана автоматически при первом запуске скрипта).
 
