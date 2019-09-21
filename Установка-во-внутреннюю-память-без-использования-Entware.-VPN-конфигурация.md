@@ -18,7 +18,7 @@
     mkdir -p /etc/storage/ruantiblock
     wget --no-check-certificate -O /etc/storage/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
     wget --no-check-certificate -O /etc/storage/ruab_parser.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab_parser.sh
-    wget --no-check-certificate -O /etc/storage/ruantiblock/ruantiblock.conf https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/ruantiblock/ruantiblock.conf
+    wget --no-check-certificate -O /etc/storage/ruantiblock/ruantiblock.conf https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/ruantiblock/ruantiblock_vpn_ram.conf
     chmod +x /etc/storage/ruantiblock.sh
     chmod +x /etc/storage/ruab*
 
@@ -27,21 +27,12 @@
 
 ## Настройка ruantiblock
 
-**1. В конфигурационном файле `/etc/storage/ruantiblock/ruantiblock.conf` необходимо изменить следующие переменные:**
-
-    DATA_DIR="/tmp/var/ruantiblock"                     # DATA_DIR в /tmp/var/ruantiblock
-    PROXY_MODE=2                                        # режим VPN
-    HTML_INFO=0                                         # отключаем страницу статуса в /opt/share/www/custom
-    BLLIST_MODULE_CMD="/etc/storage/ruab_parser.sh"     # модуль ruab_parser.sh
-    USE_IDN=0                                           # отключаем idn (нет в прошивке)
-    USE_ICONV=0                                         # отключаем iconv (нет в прошивке)
-
-**2. В скрипте `/etc/storage/ruantiblock.sh` необходимо изменить следующие переменные:**
+**1. В скрипте `/etc/storage/ruantiblock.sh` необходимо изменить следующие переменные:**
 
     CONFIG_FILE="/etc/storage/ruantiblock/ruantiblock.conf" # путь к конфигурационному файлу
     INIT_SCRIPT="$0"                                        # костыль для post_iptables_script.sh
 
-**3. В скрипте `/etc/storage/ruab_parser.sh` необходимо изменить следующие переменные:**
+**2. В скрипте `/etc/storage/ruab_parser.sh` необходимо изменить следующие переменные:**
 
     CONFIG_FILE="/etc/storage/ruantiblock/ruantiblock.conf" # путь к конфигурационному файлу
 
