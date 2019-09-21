@@ -31,7 +31,7 @@
     wget --no-check-certificate -O /opt/usr/bin/ruantiblock.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruantiblock.sh
     wget --no-check-certificate -O /opt/usr/bin/ruab_parser.lua https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab_parser.lua
     wget --no-check-certificate -O /opt/usr/bin/ruab_parser.sh https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/usr/bin/ruab_parser.sh
-    wget --no-check-certificate -O /opt/etc/ruantiblock/ruantiblock.conf https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/ruantiblock/ruantiblock.conf
+    wget --no-check-certificate -O /opt/etc/ruantiblock/ruantiblock.conf https://raw.githubusercontent.com/gSpotx2f/ruantiblock/master/opt/etc/ruantiblock/ruantiblock_vpn_opt.conf
     chmod +x /opt/usr/bin/ruantiblock.sh
     chmod +x /opt/usr/bin/ruab*
 
@@ -43,11 +43,6 @@
 **5. [На устройствах с оперативной памятью 128мб и менее желательно подключить SWAP-файл на внешнем носителе](https://bitbucket.org/padavan/rt-n56u/wiki/RU/%D0%98%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20SWAP-%D1%84%D0%B0%D0%B9%D0%BB%D0%B0)**
 
 Файлы, создаваемые скриптом в процессе работы, будут располагаться в директории `/opt/var/ruantiblock/` (будет создана автоматически при первом запуске скрипта).
-
-
-## Настройка ruantiblock
-
-Необходимо включить режим VPN в конфигурационном файле `/opt/etc/ruantiblock/ruantiblock.conf` переменной: `PROXY_MODE=2`. (1 - tor, 2 - VPN)
 
 
 ## Настройка прошивки
