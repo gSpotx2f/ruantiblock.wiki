@@ -60,7 +60,7 @@
 **2. На странице `Персонализация -> Скрипты` в поле `Выполнить после перезапуска правил брандмауэра:` (или в `/etc/storage/post_iptables_script.sh`) добавьте следующие строки:**
 
     RUAB="/opt/usr/bin/ruantiblock.sh"
-    [ -f "$RUAB" ] && $RUAB renew-ipt
+    [ -x "$RUAB" ] && $RUAB renew-ipt
 
 **3. На странице `LAN -> DHCP Server` в поле `Пользовательский файл конфигурации "dnsmasq.conf"` (или в `/etc/storage/dnsmasq/dnsmasq.conf`) добавьте следующую строку:**
 
