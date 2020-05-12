@@ -4,6 +4,8 @@ ruantiblock - решение позволяющее использовать в�
 
 Решение создавалось для домашнего роутера с прошивкой от Padavan'а ([https://bitbucket.org/padavan/](https://bitbucket.org/padavan/)), хотя ни что не мешает использовать и в других Linux, при изменении некоторых настроек конфигурации...
 
+Версия для OpenWrt здесь: [https://github.com/gSpotx2f/ruantiblock_openwrt](https://github.com/gSpotx2f/ruantiblock_openwrt).
+
 
 ## Установка
 
